@@ -1,0 +1,230 @@
+{
+  "name": "SwipeHarbor + Mirvio: New Rumble VSL Hook Auto-Transcriber & Creative Breakdown",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-vsl-poll",
+      "name": "Every 6 Hours Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getScriptHooks",
+        "q": "joint pain",
+        "sort": "newest",
+        "days": "7",
+        "searchIn": "transcript",
+        "limit": 5
+      },
+      "id": "swipeharbor-vsl-hooks",
+      "name": "SwipeHarbor Rumble VSL Hooks",
+      "type": "n8n-nodes-swipeharbor.swipeHarbor",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "credentials": {
+        "swipeHarborApi": {
+          "id": "REPLACE_WITH_SWIPEHARBOR_CRED_ID",
+          "name": "SwipeHarbor API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.first().json?.data?.items ?? [];\nif (!Array.isArray(items) || items.length === 0) {\n  return [];\n}\nreturn items.slice(0, 3).map((item) => ({\n  json: {\n    adId: String(item.id || item.adId || ''),\n    openingHook: item.openingHook || item.hook || '',\n    closingCta: item.closingCta || item.cta || '',\n    filename: `vsl-${String(item.id || 'clip')}.mp4`\n  }\n})).filter((row) => row.json.adId);"
+      },
+      "id": "extract-vsl-candidates",
+      "name": "Extract Top VSL Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getTranscript",
+        "id": "={{$json.adId}}",
+        "segmentOffset": 0,
+        "sliceScriptHooks": true
+      },
+      "id": "swipeharbor-vsl-transcript",
+      "name": "SwipeHarbor Full VSL Transcript",
+      "type": "n8n-nodes-swipeharbor.swipeHarbor",
+      "typeVersion": 1,
+      "position": [920, 300],
+      "credentials": {
+        "swipeHarborApi": {
+          "id": "REPLACE_WITH_SWIPEHARBOR_CRED_ID",
+          "name": "SwipeHarbor API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get_account"
+      },
+      "id": "mirvio-check-quota",
+      "name": "Mirvio Check Cloud Quota",
+      "type": "n8n-nodes-mirvio.mirvio",
+      "typeVersion": 1,
+      "position": [1160, 300],
+      "credentials": {
+        "mirvioApi": {
+          "id": "REPLACE_WITH_MIRVIO_CRED_ID",
+          "name": "Mirvio MCP API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create_upload",
+        "filename": "={{$node['Extract Top VSL Candidates'].json.filename}}",
+        "contentType": "video/mp4",
+        "sizeBytes": 10485760
+      },
+      "id": "mirvio-create-upload",
+      "name": "Mirvio Create Signed Upload",
+      "type": "n8n-nodes-mirvio.mirvio",
+      "typeVersion": 1,
+      "position": [1400, 300],
+      "credentials": {
+        "mirvioApi": {
+          "id": "REPLACE_WITH_MIRVIO_CRED_ID",
+          "name": "Mirvio MCP API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "submit_jobs",
+        "operations": "={{JSON.stringify([{ kind: 'thumbnails', uploadId: $json.data?.uploadId || 'CONFIRMED_UPLOAD_ID', count: 10 }, { kind: 'reframe', uploadId: $json.data?.uploadId || 'CONFIRMED_UPLOAD_ID', aspectRatio: '9:16', mode: 'blur' }])}}",
+        "acknowledgeVideoJobs": 2,
+        "requestKey": "={{'vsl-' + $node['Extract Top VSL Candidates'].json.adId}}"
+      },
+      "id": "mirvio-submit-breakdown",
+      "name": "Mirvio Submit Hook Breakdown & Reframe",
+      "type": "n8n-nodes-mirvio.mirvio",
+      "typeVersion": 1,
+      "position": [1640, 300],
+      "credentials": {
+        "mirvioApi": {
+          "id": "REPLACE_WITH_MIRVIO_CRED_ID",
+          "name": "Mirvio MCP API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get_job_status",
+        "batchId": "={{$json.data?.batchId || $json.batchId || ''}}"
+      },
+      "id": "mirvio-job-status",
+      "name": "Mirvio Check Job Status",
+      "type": "n8n-nodes-mirvio.mirvio",
+      "typeVersion": 1,
+      "position": [1880, 300],
+      "credentials": {
+        "mirvioApi": {
+          "id": "REPLACE_WITH_MIRVIO_CRED_ID",
+          "name": "Mirvio MCP API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 6 Hours Trigger": {
+      "main": [
+        [
+          {
+            "node": "SwipeHarbor Rumble VSL Hooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SwipeHarbor Rumble VSL Hooks": {
+      "main": [
+        [
+          {
+            "node": "Extract Top VSL Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Top VSL Candidates": {
+      "main": [
+        [
+          {
+            "node": "SwipeHarbor Full VSL Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SwipeHarbor Full VSL Transcript": {
+      "main": [
+        [
+          {
+            "node": "Mirvio Check Cloud Quota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mirvio Check Cloud Quota": {
+      "main": [
+        [
+          {
+            "node": "Mirvio Create Signed Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mirvio Create Signed Upload": {
+      "main": [
+        [
+          {
+            "node": "Mirvio Submit Hook Breakdown & Reframe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mirvio Submit Hook Breakdown & Reframe": {
+      "main": [
+        [
+          {
+            "node": "Mirvio Check Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "author": "Media Atlas <contact@mediaatl.as>"
+  }
+}
