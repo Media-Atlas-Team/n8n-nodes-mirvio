@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-mirvio",
   "version": "1.0.0",
-  "description": "n8n community node for Mirvio Hosted Cloud Video & Audio Streamable HTTP MCP Server (Media Atlas)",
+  "description": "n8n community node for Mirvio Hosted Cloud Video & Audio MCP v1.2.0 (8 tools, 9 cloud ops), 12-network /ad-specs.json & 59 browser tools incl. Meta Ad Preview and Social-to-Native Adapter (Media Atlas)",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
