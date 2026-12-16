@@ -37,7 +37,9 @@ Official thin n8n community node package by **Media Atlas** (`contact@mediaatl.a
 
 ## Support & Free Tools
 
-- Hosted MCP Docs (`v1.2.0`): `https://mirvio.ai/mcp`
+- Hosted MCP Docs (`v1.2.0`, 8 tools / 9 cloud video, audio, metadata & hash ops): `https://mirvio.ai/mcp`
+- Chrome Web Store Extension (`Mirvio Downloader v1.7.0`): `https://chromewebstore.google.com/detail/mirvio-downloader/dehkebdjcfhiflbbefoffldchgkfinne`
+- Migration Playbooks & Pricing: `https://mirvio.ai/switch` · `https://mirvio.ai/pricing`
 - Manifest: `https://mirvio.ai/server.json`
 - 12-Network Ad Specs & JSON API: `https://mirvio.ai/specs` · `https://mirvio.ai/ad-specs.json`
 - 59 Zero-Upload Browser Tools: `https://mirvio.ai/tools` (incl. `https://mirvio.ai/tools/meta-ad-preview-and-safe-zone` & `https://mirvio.ai/tools/social-to-native-ad-adapter`)

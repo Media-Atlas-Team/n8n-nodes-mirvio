@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-mirvio",
   "version": "1.0.0",
-  "description": "n8n community node for Mirvio Hosted Cloud Video & Audio MCP v1.2.0 (8 tools, 9 cloud ops), 12-network /ad-specs.json & 59 browser tools incl. Meta Ad Preview and Social-to-Native Adapter (Media Atlas)",
+  "description": "n8n community node for Mirvio Hosted Cloud Video & Audio MCP v1.2.0 (8 tools, 9 cloud video/audio/metadata/hash ops), Chrome Downloader v1.7.0, 12-network /ad-specs.json & 59 browser tools (Media Atlas)",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/media-atlas/n8n-nodes-mirvio.git"
+    "url": "https://github.com/Media-Atlas-Team/n8n-nodes-mirvio.git"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
